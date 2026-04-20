@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PXM Overnight Escapes — Apr 2026</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --bg: #0b0f14;
+    --panel: #131922;
+    --panel-2: #1a2230;
+    --text: #e6edf5;
+    --muted: #95a3b5;
+    --accent: #f6c177;
+    --accent-2: #9ccfd8;
+    --border: #263142;
+    --pluma: #6b8e5a;
+    --mazunte: #d78c6b;
+    --chacahua: #5b8fb9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  .hero {
+    background: radial-gradient(ellipse at top left, #1d2a3a 0%, #0b0f14 60%),
+                linear-gradient(160deg, #0b0f14 0%, #131922 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(246, 193, 119, 0.08);
+    color: var(--accent);
+    padding: 4px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 500;
+    border: 1px solid rgba(246, 193, 119, 0.25);
+  }
+  .chip.cool { background: rgba(156, 207, 216, 0.08); color: var(--accent-2); border-color: rgba(156, 207, 216, 0.25); }
+  .chip.muted { background: rgba(149, 163, 181, 0.08); color: var(--muted); border-color: rgba(149, 163, 181, 0.25); }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; }
+  .card-hover:hover { border-color: #3a4a63; transform: translateY(-1px); transition: all 0.15s ease; }
+  .tab-btn {
+    padding: 10px 18px; border-radius: 8px; font-weight: 600; font-size: 14px;
+    color: var(--muted); background: transparent; border: 1px solid transparent;
+    cursor: pointer; transition: all 0.15s ease;
+  }
+  .tab-btn:hover { color: var(--text); background: var(--panel-2); }
+  .tab-btn.active { color: var(--text); background: var(--panel); border-color: var(--border); }
+  .tab-btn[data-tab="pluma"].active { border-color: var(--pluma); color: #b5d1a3; }
+  .tab-btn[data-tab="mazunte"].active { border-color: var(--mazunte); color: #f1bfa0; }
+  .tab-btn[data-tab="chacahua"].active { border-color: var(--chacahua); color: #9cc0de; }
+  .tab-btn[data-tab="other"].active { border-color: var(--accent); color: var(--accent); }
+  .hero-img {
+    background-size: cover; background-position: center;
+    height: 280px; border-radius: 12px;
+    position: relative; overflow: hidden;
+  }
+  .hero-img::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 40%, rgba(11,15,20,0.85) 100%);
+  }
+  .hero-img-label {
+    position: absolute; bottom: 16px; left: 20px; z-index: 1;
+    color: white; font-size: 24px; font-weight: 700; letter-spacing: -0.02em;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.6);
+  }
+  iframe.map {
+    border: 0; width: 100%; height: 320px; border-radius: 8px;
+    filter: saturate(0.9) contrast(1.05);
+  }
+  .link-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 6px;
+    font-size: 12px; font-weight: 500;
+    background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--border); text-decoration: none;
+    transition: all 0.15s ease;
+  }
+  .link-btn:hover { background: #222d3d; border-color: #3a4a63; }
+  .link-btn.primary { background: rgba(246, 193, 119, 0.12); color: var(--accent); border-color: rgba(246, 193, 119, 0.35); }
+  .link-btn.primary:hover { background: rgba(246, 193, 119, 0.2); }
+  .moon-cell {
+    aspect-ratio: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    border-radius: 8px; border: 1px solid var(--border);
+    padding: 6px; cursor: pointer; font-size: 11px;
+    background: var(--panel); transition: all 0.15s ease;
+    text-align: center;
+  }
+  .moon-cell:hover { background: var(--panel-2); }
+  .moon-cell.active { border-color: var(--accent); background: rgba(246,193,119,0.08); }
+  .moon-cell .date-num { font-size: 15px; font-weight: 700; color: var(--text); }
+  .moon-cell .moon-icon { font-size: 18px; margin: 2px 0; }
+  .moon-cell .star-rating { font-size: 10px; color: var(--accent); }
+  .moon-cell.dim .star-rating { color: #566274; }
+  .moon-cell.poor { opacity: 0.55; }
+  .stat-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+  }
+  @media (min-width: 768px) { .stat-grid { grid-template-columns: repeat(4, 1fr); } }
+  .stat {
+    background: var(--panel-2); padding: 12px 14px; border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 4px; }
+  .stat-value { font-size: 15px; font-weight: 600; color: var(--text); }
+  .section-title { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 12px; }
+  .lodge-card {
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 14px; background: var(--panel-2); border-radius: 10px; border: 1px solid var(--border);
+  }
+  .price-tag {
+    display: inline-block; padding: 3px 8px; font-size: 11px;
+    background: rgba(156, 207, 216, 0.1); color: var(--accent-2);
+    border-radius: 4px; font-weight: 600;
+  }
+  .price-tag.splurge { background: rgba(246, 193, 119, 0.12); color: var(--accent); }
+  .price-tag.budget { background: rgba(107, 142, 90, 0.15); color: #9cc28c; }
+  details { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; margin-top: 8px; }
+  details summary { cursor: pointer; font-weight: 600; color: var(--text); list-style: none; }
+  details summary::-webkit-details-marker { display: none; }
+  details[open] summary { margin-bottom: 10px; color: var(--accent); }
+  .divider { height: 1px; background: var(--border); margin: 24px 0; }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+  .star-filled { color: var(--accent); }
+  .star-empty { color: #39465c; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  table.compare {
+    width: 100%; border-collapse: collapse; font-size: 14px;
+  }
+  table.compare th, table.compare td {
+    padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left;
+    vertical-align: top;
+  }
+  table.compare th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; background: var(--panel-2); }
+  table.compare tr:hover td { background: rgba(255,255,255,0.02); }
+  .activity-row {
+    display: flex; gap: 12px; padding: 10px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .activity-row:last-child { border-bottom: 0; }
+  .activity-icon { font-size: 22px; flex-shrink: 0; }
+  .activity-content { flex: 1; }
+  .activity-title { font-weight: 600; font-size: 14px; margin-bottom: 2px; }
+  .activity-meta { color: var(--muted); font-size: 12px; }
+  .note-box {
+    background: rgba(246, 193, 119, 0.06); border: 1px solid rgba(246, 193, 119, 0.2);
+    padding: 12px 16px; border-radius: 8px; font-size: 13px; color: #e6d9c2;
+  }
+  .note-box.info { background: rgba(156, 207, 216, 0.06); border-color: rgba(156, 207, 216, 0.2); color: #cfe4ea; }
+  .note-box.warn { background: rgba(255, 140, 100, 0.06); border-color: rgba(255, 140, 100, 0.2); color: #f5d0bf; }
+  h1, h2, h3 { letter-spacing: -0.02em; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="max-w-6xl mx-auto px-6 pt-12 pb-10">
+    <div class="flex items-center gap-2 mb-4">
+      <span class="chip">✈️ Travel</span>
+      <span class="chip cool">🌙 Apr 20–29, 2026</span>
+      <span class="chip muted">1 night · driving yourself</span>
+    </div>
+    <h1 class="text-4xl md:text-5xl font-bold mb-3">Puerto Escondido Overnight Escapes</h1>
+    <p class="text-lg" style="color: var(--muted); max-width: 680px;">Three curated overnight picks within 2.5 hours of PXM, plus alternatives. Interactive stargazing calendar, verified lodging with booking links, maps, and day-by-day itineraries. Built for Jonathan &amp; Jacob, April 2026.</p>
+  </div>
+</header>
+
+<!-- STARGAZING CALENDAR -->
+<section class="max-w-6xl mx-auto px-6 py-8">
+  <div class="card p-6">
+    <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+      <h2 class="text-xl font-bold">🌌 Pick Your Night — Stargazing Calendar</h2>
+      <div class="text-xs" style="color: var(--muted);">New moon: Apr 17 · First quarter: Apr 24</div>
+    </div>
+    <p class="text-sm mb-5" style="color: var(--muted);">Moon phase matters most for Pluma (dark skies at 1,400m). Apr 20–23 are the prime dark-sky nights. Click a date for details.</p>
+    <div class="grid grid-cols-5 md:grid-cols-10 gap-2" id="moon-calendar"></div>
+    <div id="moon-detail" class="note-box info mt-4" style="display: none;"></div>
+  </div>
+</section>
+
+<!-- TAB NAV -->
+<section class="max-w-6xl mx-auto px-6 pb-6">
+  <div class="flex flex-wrap gap-2 mb-4" role="tablist">
+    <button class="tab-btn active" data-tab="pluma">☕ Pluma Hidalgo</button>
+    <button class="tab-btn" data-tab="mazunte">🌊 Mazunte + San Agustinillo</button>
+    <button class="tab-btn" data-tab="chacahua">🏝️ Chacahua Lagoons</button>
+    <button class="tab-btn" data-tab="other">➕ Alternatives</button>
+  </div>
+</section>
+
+<!-- TAB: PLUMA -->
+<section class="max-w-6xl mx-auto px-6 pb-12 tab-pane active" id="pane-pluma">
+  <div class="card p-6">
+    <div class="hero-img mb-6" style="background-image: url('https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=1600&q=80&auto=format&fit=crop'); background-color: #3a4d30;">
+      <div class="hero-img-label">Pluma Hidalgo — Coffee &amp; Cloud Forest</div>
+    </div>
+
+    <div class="stat-grid mb-6">
+      <div class="stat"><div class="stat-label">Drive from PXM</div><div class="stat-value">~2.5 hrs</div></div>
+      <div class="stat"><div class="stat-label">Elevation</div><div class="stat-value">~1,400 m</div></div>
+      <div class="stat"><div class="stat-label">Night temps</div><div class="stat-value">55–62°F</div></div>
+      <div class="stat"><div class="stat-label">Stargazing</div><div class="stat-value">★★★★★ (Apr 20–23)</div></div>
+    </div>
+
+    <div class="note-box mb-6">
+      <strong>Best pick if:</strong> you want a complete change of scene — misty pines, fireplaces, coffee rituals, dark skies. Lock <strong>Apr 20–23</strong> for the darkest moon. Post-harvest period (main picking is Nov–Mar), so tours emphasize processing/roasting/cupping.
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6 mb-8">
+      <div>
+        <h3 class="section-title">Drive Route</h3>
+        <iframe class="map" src="https://maps.google.com/maps?q=Pluma+Hidalgo,+Oaxaca&t=&z=10&ie=UTF8&iwloc=&output=embed" loading="lazy"></iframe>
+        <p class="text-xs mt-2" style="color: var(--muted);">Hwy 200 east to Pochutla (1.5 hrs) → Hwy 175 north through Candelaria Loxicha (1 hr of switchbacks). Do this in daylight. Gas up in Pochutla.</p>
+      </div>
+      <div>
+        <h3 class="section-title">Quick Context</h3>
+        <p class="text-sm mb-3" style="color: #cdd7e4; line-height: 1.6;">Pluma Hidalgo is a small Sierra Sur pueblo in the heart of one of Mexico's finest arabica zones. It sits in a cloud-forest pocket at ~1,400m, 30km inland as the crow flies but a world away from the coast. Pine forests, fog-banks rolling off the Pacific, and coffee fincas stepping down the slopes.</p>
+        <p class="text-sm mb-3" style="color: #cdd7e4; line-height: 1.6;">Unlike San José del Pacífico, it stays relatively under-the-radar — fewer backpackers, more coffee farmers. The Pacific is visible from miradors on clear afternoons.</p>
+        <div class="pill-row mt-2">
+          <a class="link-btn primary" href="https://maps.google.com/maps?q=Pluma+Hidalgo,+Oaxaca" target="_blank">📍 Google Maps</a>
+          <a class="link-btn" href="https://www.google.com/search?q=Pluma+Hidalgo+Oaxaca+photos&tbm=isch" target="_blank">🖼️ See Photos</a>
+          <a class="link-btn" href="https://www.oaxaca.travel/index.php/es/all-destinations-es/pluma-hidalgo" target="_blank">ℹ️ Official Info</a>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="section-title">🛏️ Where to Stay</h3>
+    <div class="grid md:grid-cols-3 gap-4 mb-8">
+      <div class="lodge-card">
+        <div class="flex items-baseline justify-between gap-2">
+          <div class="font-bold">Finca Las Nieves <span class="price-tag">Top pick</span></div>
+        </div>
+        <p class="text-sm" style="color: #cdd7e4;">Working coffee finca with 3 on-property waterfalls and a natural swim pool. 4 rooms with private bath, fireplace, kitchenette.</p>
+        <div class="pill-row">
+          <a class="link-btn primary" href="https://www.glamping.com/destination/north-america/oaxaca/puerto-escondido/finca-las-nieves/" target="_blank">Book via Glamping.com</a>
+          <a class="link-btn" href="https://www.google.com/search?q=Finca+Las+Nieves+Pluma+Hidalgo" target="_blank">🔎 Search</a>
+        </div>
+      </div>
+      <div class="lodge-card">
+        <div class="flex items-baseline justify-between gap-2">
+          <div class="font-bold">Glamping Finca Margaritas <span class="price-tag">Romantic</span></div>
+        </div>
+        <p class="text-sm" style="color: #cdd7e4;">Bell-tent glamping in the hills. Shared bath, double bed, Wi-Fi. Best for the "cabin in the forest" feel without the rustic roughness.</p>
+        <div class="pill-row">
+          <a class="link-btn" href="https://glamping-finca-margaritas.hotels-oaxaca.com/en/" target="_blank">View &amp; Book</a>
+        </div>
+      </div>
+      <div class="lodge-card">
+        <div class="flex items-baseline justify-between gap-2">
+          <div class="font-bold">Airbnb — Pluma cabins <span class="price-tag budget">$40–80 USD</span></div>
+        </div>
+        <p class="text-sm" style="color: #cdd7e4;">15+ cabins in and around town. Good backup if Las Nieves is booked. Look for ones with wood stoves and views.</p>
+        <div class="pill-row">
+          <a class="link-btn primary" href="https://www.airbnb.com/pluma-hidalgo-mexico/stays" target="_blank">Search Airbnb</a>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="section-title">🥾 Day-by-Day</h3>
+    <div class="grid md:grid-cols-2 gap-4 mb-8">
+      <div class="card p-4">
+        <div class="font-bold mb-2" style="color: var(--accent);">Day 1 — Arrive</div>
+        <div class="activity-row"><div class="activity-icon">🚗</div><div class="activity-content"><div class="activity-title">Depart PXM by 9 AM</div><div class="activity-meta">Gas in Pochutla (~11 AM). Lunch stop options in Pochutla or push through.</div></div></div>
+        <div class="activity-row"><div class="activity-icon">🏡</div><div class="activity-content"><div class="activity-title">Arrive Finca by ~1:30 PM</div><div class="activity-meta">Check in, settle, lunch at the finca if on offer.</div></div></div>
+        <div class="activity-row"><div class="activity-icon">☕</div><div class="activity-content"><div class="activity-title">Afternoon coffee-farm tour</div><div class="activity-meta">Finca La Providencia or host finca · 2 hrs · ~$300–400 MXN pp · book at arrival</div></div></div>
+        <div class="activity-row"><div class="activity-icon">🌅</div><div class="activity-content"><div class="activity-title">Sunset — Mirador al Pacífico</div><div class="activity-meta">Clear-day view of the ocean from the mountain · ~20 min drive · sunset ~7:15 PM</div></div></div>
+        <div class="activity-row"><div class="activity-icon">🌌</div><div class="activity-content"><div class="activity-title">Night — stars &amp; mezcal</div><div class="activity-meta">Moon sets before midnight Apr 20–23. Walk to a clearing. Wear fleece — 55°F.</div></div></div>
+      </div>
+      <div class="card p-4">
+        <div class="font-bold mb-2" style="color: var(--accent);">Day 2 — Explore &amp; Head Home</div>
+        <div class="activity-row"><div class="activity-icon">☀️</div><div class="activity-content"><div class="activity-title">Early waterfall hike</div><div class="activity-meta">Beat the fog. Swim beneath the 50m cascada. Towels + swim shoes.</div></div></div>
+        <div class="activity-row"><div class="activity-icon">🥐</div><div class="activity-content"><div class="activity-title">Breakfast on site</div><div class="activity-meta">Coffee, eggs, handmade tortillas.</div></div></div>
+        <div class="activity-row"><div class="activity-icon">🏛️</div><div class="activity-content"><div class="activity-title">Zócalo + market walk</div><div class="activity-meta">Mercado 16 de Septiembre. Buy beans to take home.</div></div></div>
+        <div class="activity-row"><div class="activity-icon">🚗</div><div class="activity-content"><div class="activity-title">Depart by 2 PM</div><div class="activity-meta">Back in PXM by ~5 PM. Dinner at home.</div></div></div>
+      </div>
+    </div>
+
+    <h3 class="section-title">🌠 Stargazing Intel</h3>
+    <div class="grid md:grid-cols-2 gap-4">
+      <div class="note-box info">
+        <strong>Why Pluma wins for stars:</strong> elevation (~1,400m gets you above the coastal haze), remoteness (nearest real town is 30km downhill), and no streetlights. On a clear moonless night: 4,000+ stars visible, Milky Way band obvious to naked eye.
+      </div>
+      <div class="note-box warn">
+        <strong>The catch:</strong> it's a cloud forest. Overnight mist can roll in. Late April is peak dry season, so odds are good — but not guaranteed. Best to camp close to lodging and wait for a clearing.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TAB: MAZUNTE + SAN AGUSTINILLO -->
+<section class="max-w-6xl mx-auto px-6 pb-12 tab-pane" id="pane-mazunte">
+  <div class="card p-6">
+    <div class="hero-img mb-6" style="background-image: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1600&q=80&auto=format&fit=crop'); background-color: #8a5a3a;">
+      <div class="hero-img-label">Mazunte + San Agustinillo</div>
+    </div>
+
+    <div class="stat-grid mb-6">
+      <div class="stat"><div class="stat-label">Drive from PXM</div><div class="stat-value">~1 hr</div></div>
+      <div class="stat"><div class="stat-label">Vibe</div><div class="stat-value">Boho-wellness</div></div>
+      <div class="stat"><div class="stat-label">Stargazing</div><div class="stat-value">★★★ (Punta Cometa)</div></div>
+      <div class="stat"><div class="stat-label">Splurge option</div><div class="stat-value">Casa Pan de Miel</div></div>
+    </div>
+
+    <div class="note-box mb-6">
+      <strong>Best pick if:</strong> you want low-effort, gorgeous, couples-oriented beach days with great food. Punta Cometa sunset is the single best on the Oaxaca coast. Avoid if you've already "done" the beach-town vibe and want something different.
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6 mb-8">
+      <div>
+        <h3 class="section-title">Drive Route</h3>
+        <iframe class="map" src="https://maps.google.com/maps?q=Mazunte+Oaxaca,Mexico&t=&z=12&ie=UTF8&iwloc=&output=embed" loading="lazy"></iframe>
+        <p class="text-xs mt-2" style="color: var(--muted);">Hwy 200 west. Pass San Agustinillo first, then Mazunte. Small pueblo streets — park once and walk.</p>
+      </div>
+      <div>
+        <h3 class="section-title">Quick Context</h3>
+        <p class="text-sm mb-3" style="color: #cdd7e4; line-height: 1.6;">The duo sits between Zipolite (which you know) and the wilder beaches west. <strong>Mazunte</strong> is the larger, more developed side — turtle center, Cosméticos Naturales coop, boho restaurants, Punta Cometa sunset point. <strong>San Agustinillo</strong> is the quieter sibling a 10-min walk east — one long swimmable beach, fewer crowds.</p>
+        <div class="pill-row mt-2">
+          <a class="link-btn primary" href="https://maps.google.com/maps?q=Mazunte,+Oaxaca" target="_blank">📍 Mazunte</a>
+          <a class="link-btn" href="https://maps.google.com/maps?q=San+Agustinillo,+Oaxaca" target="_blank">📍 San Agustinillo</a>
+          <a class="link-btn" href="https://www.google.com/search?q=Mazunte+Oaxaca+photos&tbm=isch" target="_blank">🖼️ Photos</a>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="section-title">🛏️ Where to Stay</h3>
+    <div class="grid md:grid-cols-3 gap-4 mb-8">
+      <div class="lodge-card">
+        <div class="flex items-baseline justify-between gap-2">
+          <div class="font-bold">Casa Pan de Miel</div>
+          <span class="price-tag splurge">~$389+/night</span>
+        </div>
+        <p class="text-sm" style="color: #cdd7e4;">Adults-only, 9 cliffside suites, infinity pool over the Pacific. 5-min walk to San Agustinillo beach. <strong>9.8/10</strong> on Booking.</p>
+        <div class="text-xs" style="color: var(--muted);">Heads up: steep, uneven road to reach — car advised.</div>
+        <div class="pill-row">
+          <a class="link-btn primary" href="https://www.booking.com/hotel/mx/casa-pan-de-miel.html" target="_blank">Booking.com</a>
+          <a class="link-btn" href="https://www.tripadvisor.com/Hotel_Review-g658264-d636405-Reviews-Casa_Pan_de_Miel-Mazunte_Southern_Mexico.html" target="_blank">Tripadvisor</a>
+        </div>
+      </div>
+      <div class="lodge-card">
+        <div class="flex items-baseline justify-between gap-2">
+          <div class="font-bold">Cabañas Punta Placer <span class="price-tag">Mid-range</span></div>
+          <span class="price-tag">$105–254</span>
+        </div>
+        <p class="text-sm" style="color: #cdd7e4;">Beachfront San Agustinillo. 9 eco-luxe rooms in 4 bungalows. Beds praised, restaurant superb. <strong>9.3/10</strong>. Couples-rated 9.5/10.</p>
+        <div class="pill-row">
+          <a class="link-btn primary" href="https://www.booking.com/hotel/mx/cabaa-as-punta-placer.html" target="_blank">Booking.com</a>
+          <a class="link-btn" href="https://www.tripadvisor.com/Hotel_Review-g674764-d1200151-Reviews-Punta_Placer_Bungalows-San_Agustinillo_Southern_Mexico.html" target="_blank">Tripadvisor</a>
+        </div>
+      </div>
+      <div class="lodge-card">
+        <div class="flex items-baseline justify-between gap-2">
+          <div class="font-bold">Casona Sforza <span class="price-tag splurge">Design splurge</span></div>
+        </div>
+        <p class="text-sm" style="color: #cdd7e4;">Alberto Kalach architectural marvel — vaulted brick arches, 11 suites, beachfront. <strong>Location note:</strong> this is in Barra Santa María Colotepec, just south of PXM — not on the way to Mazunte.</p>
+        <div class="pill-row">
+          <a class="link-btn primary" href="https://www.casonasforza.com/" target="_blank">Official Site</a>
+          <a class="link-btn" href="https://www.booking.com/hotel/mx/casona-sforza.html" target="_blank">Booking.com</a>
+          <a class="link-btn" href="https://guide.michelin.com/us/en/hotels-stays/puerto-escondido/casona-sforza-123341-13216" target="_blank">Michelin</a>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="section-title">🥾 Day-by-Day</h3>
+    <div class="grid md:grid-cols-2 gap-4 mb-8">
+      <div class="card p-4">
+        <div class="font-bold mb-2" style="color: var(--accent);">Day 1 — Afternoon Arrival</div>
+        <div class="activity-row"><div class="activity-icon">🚗</div><div class="activity-content"><div class="activity-title">Leave PXM around noon</div><div class="activity-meta">~1 hr. Arrive in time for late lunch.</div></div></div>
+        <div class="activity-row"><div class="activity-icon">🍕</div><div class="activity-content"><div class="activity-title">Lunch — La Termita (Mazunte)</div><div class="activity-meta">Wood-fired pizza in the jungle. Relaxed. <a href="https://maps.google.com/maps?q=La+Termita+Mazunte" target="_blank" style="color: var(--accent-2);">Maps →</a></div></div></div>
+        <div class="activity-row"><div class="activity-icon">🏖️</div><div class="activity-content"><div class="activity-title">Beach break</div><div class="activity-meta">San Agustinillo beach is calm and swimmable; Mazunte main beach has bigger waves.</div></div></div>
+        <div class="activity-row"><div class="activity-icon">🌅</div><div class="activity-content"><div class="activity-title">Punta Cometa sunset hike</div><div class="activity-meta">Start 5:45 PM. 30–40 min walk each way. Bring beers. <a href="https://maps.google.com/maps?q=Punta+Cometa+Mazunte" target="_blank" style="color: var(--accent-2);">Trailhead →</a></div></div></div>
+        <div class="activity-row"><div class="activity-icon">🐟</div><div class="activity-content"><div class="activity-title">Dinner — Tania's (San Agustinillo)</div><div class="activity-meta">Classic catch-of-the-day. Alt: La Mora. <a href="https://maps.google.com/maps?q=Tania's+San+Agustinillo" target="_blank" style="color: var(--accent-2);">Maps →</a></div></div></div>
+      </div>
+      <div class="card p-4">
+        <div class="font-bold mb-2" style="color: var(--accent);">Day 2 — Water + Culture</div>
+        <div class="activity-row"><div class="activity-icon">🐬</div><div class="activity-content"><div class="activity-title">Dawn boat tour (6 AM)</div><div class="activity-meta">San Agustinillo beach · ~$600 MXN pp · turtles + dolphins year-round. Whale season is basically done by late April.</div></div></div>
+        <div class="activity-row"><div class="activity-icon">🥣</div><div class="activity-content"><div class="activity-title">Breakfast — Siddhartha or El Jardín</div><div class="activity-meta">Plant-forward / brunch. Mazunte.</div></div></div>
+        <div class="activity-row"><div class="activity-icon">🐢</div><div class="activity-content"><div class="activity-title">Centro Mexicano de la Tortuga</div><div class="activity-meta">Turtle research center. 45 min. $40 MXN. <a href="https://maps.google.com/maps?q=Centro+Mexicano+de+la+Tortuga" target="_blank" style="color: var(--accent-2);">Maps →</a></div></div></div>
+        <div class="activity-row"><div class="activity-icon">🏖️</div><div class="activity-content"><div class="activity-title">Playa Mermejita</div><div class="activity-meta">The hidden beach behind Mazunte. Quieter. Rip currents — don't swim out far.</div></div></div>
+        <div class="activity-row"><div class="activity-icon">🚗</div><div class="activity-content"><div class="activity-title">Back to PXM by sunset</div><div class="activity-meta">Leave by 4 PM.</div></div></div>
+      </div>
+    </div>
+
+    <h3 class="section-title">🍽️ Food Shortlist</h3>
+    <div class="grid md:grid-cols-2 gap-3">
+      <div class="lodge-card">
+        <div class="font-bold">La Termita — Mazunte</div>
+        <div class="text-sm" style="color: #cdd7e4;">Wood-fired pizza. Jungle setting. Solid wine list.</div>
+      </div>
+      <div class="lodge-card">
+        <div class="font-bold">Tania's / La Mora — San Agustinillo</div>
+        <div class="text-sm" style="color: #cdd7e4;">Fresh catch, simple, no-frills. The local benchmark.</div>
+      </div>
+      <div class="lodge-card">
+        <div class="font-bold">Siddhartha — Mazunte</div>
+        <div class="text-sm" style="color: #cdd7e4;">Plant-forward breakfast + lunch. Good smoothies.</div>
+      </div>
+      <div class="lodge-card">
+        <div class="font-bold">El Jardín — Mazunte</div>
+        <div class="text-sm" style="color: #cdd7e4;">Breakfast institution. Go early.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TAB: CHACAHUA -->
+<section class="max-w-6xl mx-auto px-6 pb-12 tab-pane" id="pane-chacahua">
+  <div class="card p-6">
+    <div class="hero-img mb-6" style="background-image: url('https://images.unsplash.com/photo-1537519646099-335112d1c1d8?w=1600&q=80&auto=format&fit=crop'); background-color: #3a5a7a;">
+      <div class="hero-img-label">Lagunas de Chacahua</div>
+    </div>
+
+    <div class="stat-grid mb-6">
+      <div class="stat"><div class="stat-label">Drive from PXM</div><div class="stat-value">~2 hrs + 20 min boat</div></div>
+      <div class="stat"><div class="stat-label">Vibe</div><div class="stat-value">Rustic / Afro-Mex</div></div>
+      <div class="stat"><div class="stat-label">Stargazing</div><div class="stat-value">★★★★ (remote coast)</div></div>
+      <div class="stat"><div class="stat-label">Best for</div><div class="stat-value">Something totally different</div></div>
+    </div>
+
+    <div class="note-box mb-6">
+      <strong>Best pick if:</strong> you want an actually different Mexico. Costa Chica is Afro-Mexican heartland — different food, different music, different rhythm. It's rustic (palapa stays, no cars on the island), but that's the point. Skip the bioluminescence (you've done Manialtepec) and go for the culture.
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6 mb-8">
+      <div>
+        <h3 class="section-title">Route &amp; Access</h3>
+        <iframe class="map" src="https://maps.google.com/maps?q=Lagunas+de+Chacahua,+Oaxaca&t=&z=10&ie=UTF8&iwloc=&output=embed" loading="lazy"></iframe>
+        <p class="text-xs mt-2" style="color: var(--muted);">Hwy 200 west 2 hrs to Zapotalito. Leave car in the guarded lot (~$50 MXN/day). Collective boat across the lagoon to Chacahua (~$30 MXN pp, 20 min). <strong>Boats run ~7 AM – 6 PM only.</strong></p>
+      </div>
+      <div>
+        <h3 class="section-title">Quick Context</h3>
+        <p class="text-sm mb-3" style="color: #cdd7e4; line-height: 1.6;">Chacahua is a village on an island in a national park of 7 interconnected lagoons. Majority Afro-Mexican community — descendants of escaped enslaved Africans and Indigenous locals. Surf break, mangrove tours, a wild Pacific beach on the ocean side. No roads on the island: it's walking, horseback, or ATV.</p>
+        <div class="pill-row mt-2">
+          <a class="link-btn primary" href="https://maps.google.com/maps?q=Lagunas+de+Chacahua" target="_blank">📍 Google Maps</a>
+          <a class="link-btn" href="https://www.google.com/search?q=Chacahua+Oaxaca+photos&tbm=isch" target="_blank">🖼️ Photos</a>
+          <a class="link-btn" href="https://oaxacatraveltips.com/lagunas-de-chacahua-oaxaca/" target="_blank">Travel Guide</a>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="section-title">🛏️ Where to Stay</h3>
+    <div class="grid md:grid-cols-3 gap-4 mb-8">
+      <div class="lodge-card">
+        <div class="flex items-baseline justify-between gap-2">
+          <div class="font-bold">Casa Laud Chacahua <span class="price-tag">Mid</span></div>
+        </div>
+        <p class="text-sm" style="color: #cdd7e4;">Garden, terrace, on-site restaurant, WiFi. Family rooms available. The more polished end of Chacahua lodging.</p>
+        <div class="pill-row">
+          <a class="link-btn primary" href="https://www.booking.com/landmark/mx/parque-nacional-lagunas-de-chacahua.html" target="_blank">Search Booking</a>
+        </div>
+      </div>
+      <div class="lodge-card">
+        <div class="flex items-baseline justify-between gap-2">
+          <div class="font-bold">Cabañas La Isla <span class="price-tag">Beachfront</span></div>
+        </div>
+        <p class="text-sm" style="color: #cdd7e4;">Where the lagoon meets the ocean. Direct beach access. Walking distance to village restaurants and bars.</p>
+        <div class="pill-row">
+          <a class="link-btn" href="https://www.google.com/search?q=Cabanas+La+Isla+Chacahua" target="_blank">🔎 Search</a>
+        </div>
+      </div>
+      <div class="lodge-card">
+        <div class="flex items-baseline justify-between gap-2">
+          <div class="font-bold">Airbnb beach cabins <span class="price-tag budget">$40–80</span></div>
+        </div>
+        <p class="text-sm" style="color: #cdd7e4;">9+ cabins right on the sea. Clean, quiet. Check reviews for hot water and mosquito-net presence.</p>
+        <div class="pill-row">
+          <a class="link-btn primary" href="https://www.airbnb.com/laguna-de-chacahua-mexico/stays" target="_blank">Search Airbnb</a>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="section-title">🥾 Day-by-Day</h3>
+    <div class="grid md:grid-cols-2 gap-4 mb-8">
+      <div class="card p-4">
+        <div class="font-bold mb-2" style="color: var(--accent);">Day 1 — Get In, Slow Down</div>
+        <div class="activity-row"><div class="activity-icon">🚗</div><div class="activity-content"><div class="activity-title">Depart PXM by 10 AM</div><div class="activity-meta">Gas before you leave; last real station is in Río Grande.</div></div></div>
+        <div class="activity-row"><div class="activity-icon">⛵</div><div class="activity-content"><div class="activity-title">Boat from Zapotalito</div><div class="activity-meta">Arrive ~noon. Boats run when full — may wait 15 min.</div></div></div>
+        <div class="activity-row"><div class="activity-icon">🏖️</div><div class="activity-content"><div class="activity-title">Wild-side beach &amp; lunch</div><div class="activity-meta">Fresh fish at a palapa on the ocean side.</div></div></div>
+        <div class="activity-row"><div class="activity-icon">🌅</div><div class="activity-content"><div class="activity-title">Sunset on the sand</div><div class="activity-meta">No obstructions for hundreds of meters either direction.</div></div></div>
+        <div class="activity-row"><div class="activity-icon">🌌</div><div class="activity-content"><div class="activity-title">Stars after dinner</div><div class="activity-meta">Truly dark skies — no town lights for kilometers.</div></div></div>
+      </div>
+      <div class="card p-4">
+        <div class="font-bold mb-2" style="color: var(--accent);">Day 2 — Mangroves &amp; Head Home</div>
+        <div class="activity-row"><div class="activity-icon">🚣</div><div class="activity-content"><div class="activity-title">Dawn lagoon tour</div><div class="activity-meta">Book night before with any local cooperativo. ~$300 MXN pp. Crocodiles + birds + mangrove tunnels.</div></div></div>
+        <div class="activity-row"><div class="activity-icon">🥐</div><div class="activity-content"><div class="activity-title">Late breakfast</div><div class="activity-meta">Fresh-pressed juice, huevos rancheros, local coffee.</div></div></div>
+        <div class="activity-row"><div class="activity-icon">🏄</div><div class="activity-content"><div class="activity-title">Optional surf lesson</div><div class="activity-meta">Beginner-friendly break. ~$300–400 MXN/hr with board.</div></div></div>
+        <div class="activity-row"><div class="activity-icon">⛵</div><div class="activity-content"><div class="activity-title">Boat back by 4 PM</div><div class="activity-meta">Last boat at 6 PM but don't cut it close.</div></div></div>
+      </div>
+    </div>
+
+    <div class="note-box warn">
+      <strong>Chacahua trade-offs:</strong> Rustic means rustic. Hot water can be hit-or-miss, mosquitoes are real (pack DEET), and the "last boat" stress is real. It's the most distinctive option on this list — but plan for that reality. No ATMs: bring pesos in cash.
+    </div>
+  </div>
+</section>
+
+<!-- TAB: OTHER -->
+<section class="max-w-6xl mx-auto px-6 pb-12 tab-pane" id="pane-other">
+  <div class="card p-6">
+    <h2 class="text-2xl font-bold mb-2">Alternatives &amp; Add-Ons</h2>
+    <p class="mb-6" style="color: var(--muted);">Options that didn't make the top three but are worth having in your back pocket.</p>
+
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="lodge-card">
+        <div class="font-bold text-lg mb-1">Cascadas Mágicas de Copalitilla</div>
+        <div class="text-xs mb-3" style="color: var(--muted);">Day trip · ~3 hrs each way</div>
+        <p class="text-sm" style="color: #cdd7e4;">A chain of 20+ turquoise waterfalls and plunge pools you swim between. Past Huatulco, in the Sierra Sur foothills. Not overnight-worthy on its own, but a great full-day out.</p>
+        <div class="pill-row mt-2">
+          <a class="link-btn primary" href="https://ecoadventurespuertoescondido.com/tour-magical-waterfalls-of-copalita/" target="_blank">Book tour from PXM</a>
+          <a class="link-btn" href="https://maps.google.com/maps?q=Cascadas+Magicas+de+Copalitilla" target="_blank">📍 Maps</a>
+        </div>
+        <div class="text-xs mt-2" style="color: var(--muted);">~$650–750 MXN pp · 10 AM–5 PM · lunch included</div>
+      </div>
+
+      <div class="lodge-card">
+        <div class="font-bold text-lg mb-1">Nopala de Villamanrique</div>
+        <div class="text-xs mb-3" style="color: var(--muted);">Overnight · ~2 hrs NW</div>
+        <p class="text-sm" style="color: #cdd7e4;">Chatino highlands coffee country — smaller and quieter than Pluma. Low-key fincas, mountain trails. Solid plan B if Pluma lodging is booked or you want somewhere less-known.</p>
+        <div class="pill-row mt-2">
+          <a class="link-btn" href="https://maps.google.com/maps?q=Nopala+de+Villa+de+Manrique" target="_blank">📍 Maps</a>
+          <a class="link-btn" href="https://www.google.com/search?q=Nopala+Villa+de+Manrique+cafe" target="_blank">🔎 Search</a>
+        </div>
+      </div>
+
+      <div class="lodge-card">
+        <div class="font-bold text-lg mb-1">La Ventanilla (mangrove coop)</div>
+        <div class="text-xs mb-3" style="color: var(--muted);">Half-day add-on · ~1 hr</div>
+        <p class="text-sm" style="color: #cdd7e4;">Cooperative-run lagoon: crocodiles, birds, iguana island, optional horseback on the beach. Low-cost, community-owned. Great add to a Mazunte trip — not a standalone destination.</p>
+        <div class="pill-row mt-2">
+          <a class="link-btn" href="https://maps.google.com/maps?q=La+Ventanilla+Oaxaca" target="_blank">📍 Maps</a>
+        </div>
+      </div>
+
+      <div class="lodge-card">
+        <div class="font-bold text-lg mb-1">Pluma → Mazunte Combo</div>
+        <div class="text-xs mb-3" style="color: var(--muted);">2 nights (if you flex)</div>
+        <p class="text-sm" style="color: #cdd7e4;">If you can stretch to two nights: Pluma Night 1 for stars + cold, drive down through Pochutla, overnight in Mazunte Night 2 for warmth and a beach day. It's a great contrast arc.</p>
+        <div class="pill-row mt-2">
+          <span class="chip muted">Requires 2 nights, not 1</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARISON TABLE -->
+<section class="max-w-6xl mx-auto px-6 pb-12">
+  <h2 class="text-2xl font-bold mb-4">Head-to-Head</h2>
+  <div class="card overflow-x-auto">
+    <table class="compare">
+      <thead>
+        <tr>
+          <th>Factor</th>
+          <th>☕ Pluma Hidalgo</th>
+          <th>🌊 Mazunte + SA</th>
+          <th>🏝️ Chacahua</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Drive from PXM</td><td>~2.5 hrs (mountain)</td><td>~1 hr (coast)</td><td>~2 hrs + 20 min boat</td></tr>
+        <tr><td>Best vibe</td><td>Cool, quiet, change of scene</td><td>Boho beach, great food</td><td>Rustic, cultural, unique</td></tr>
+        <tr><td>Ideal moon window</td><td><strong>Apr 20–23</strong> (stars matter here)</td><td>Any night — moon less critical</td><td>Apr 20–23 better, but dark regardless</td></tr>
+        <tr><td>Lodging range</td><td>$40–100 USD</td><td>$105–400 USD</td><td>$40–100 USD</td></tr>
+        <tr><td>Effort</td><td>Medium (mountain drive)</td><td>Low</td><td>High (boat + rustic)</td></tr>
+        <tr><td>Stargazing</td><td>★★★★★ (if no fog)</td><td>★★★ (Punta Cometa)</td><td>★★★★</td></tr>
+        <tr><td>Food scene</td><td>Simple country</td><td>Strong + varied</td><td>Very local</td></tr>
+        <tr><td>Who it's for</td><td>You two alone, in quiet</td><td>Date night, low-effort</td><td>Feels like a real trip</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- CLOSING NOTE -->
+<section class="max-w-6xl mx-auto px-6 pb-16">
+  <div class="card p-6">
+    <h3 class="text-lg font-bold mb-3">📝 Before You Book</h3>
+    <ul class="text-sm space-y-2" style="color: #cdd7e4;">
+      <li>• <strong>Lock dates by moon:</strong> if Pluma is the pick, aim for check-in Apr 20, 21, 22, or 23.</li>
+      <li>• <strong>Book direct when possible</strong> — Finca Las Nieves is run by the Aragón family; a direct message often gets a better rate than booking platforms.</li>
+      <li>• <strong>Gas + cash:</strong> fill up in PXM or Pochutla. ATMs are scarce outside towns.</li>
+      <li>• <strong>Capital One Venture X:</strong> 2x miles base on all bookings; use the travel portal for 10x on hotels.</li>
+      <li>• <strong>Tell me which direction you're leaning</strong> and I'll draft the full trip file to <code>🗂️ Areas/✈️ Travel/trips/2026-04-[pick].md</code> with the reservation details.</li>
+    </ul>
+  </div>
+</section>
+
+<footer class="max-w-6xl mx-auto px-6 pb-12">
+  <p class="text-xs" style="color: var(--muted);">Built Apr 19, 2026 · Research saved to <code>🗂️ Areas/✈️ Travel/research/2026-04-pxm-overnight-brainstorm.md</code> · Lodging verified via Booking.com, Tripadvisor, Glamping.com, official sites.</p>
+</footer>
+
+<script>
+  // Tab switching
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('pane-' + tab).classList.add('active');
+      window.scrollTo({ top: document.querySelector('[role="tablist"]').offsetTop - 16, behavior: 'smooth' });
+    });
+  });
+
+  // Moon calendar
+  const moonData = [
+    { date: 20, phase: 12, icon: '🌒', stars: 5, moonset: '~10 PM', note: 'Prime dark-sky night. Moon is a thin waxing crescent, sets before 10 PM. Milky Way core rises after 1 AM.' },
+    { date: 21, phase: 19, icon: '🌒', stars: 5, moonset: '~11 PM', note: 'Excellent. Crescent sets around 11 PM. 4+ hours of true darkness before dawn.' },
+    { date: 22, phase: 28, icon: '🌒', stars: 4, moonset: '~midnight', note: 'Great after midnight. Moon bright enough to wash eastern sky until it sets.' },
+    { date: 23, phase: 38, icon: '🌓', stars: 4, moonset: '~1 AM', note: 'Still good — half-lit moon sets around 1 AM. Time your stargazing for 1–5 AM.' },
+    { date: 24, phase: 50, icon: '🌓', stars: 3, moonset: '~2 AM', note: 'Borderline. First quarter moon, bright until 2 AM. Marginal for deep-sky but still decent for constellations.' },
+    { date: 25, phase: 61, icon: '🌔', stars: 2, moonset: '~3 AM', note: 'Getting worse. Gibbous moon through most of the night.' },
+    { date: 26, phase: 71, icon: '🌔', stars: 2, moonset: '~4 AM', note: 'Poor for dark-sky objects. Moon dominates until near sunrise.' },
+    { date: 27, phase: 80, icon: '🌔', stars: 1, moonset: '~5 AM', note: 'Bad for stars. Skip Pluma for this reason, or go for other reasons.' },
+    { date: 28, phase: 88, icon: '🌕', stars: 1, moonset: 'dawn', note: 'Nearly full moon, up all night.' },
+    { date: 29, phase: 94, icon: '🌕', stars: 1, moonset: 'dawn', note: 'Full moon territory. Beautiful for moonlit walks, bad for stars.' }
+  ];
+
+  const cal = document.getElementById('moon-calendar');
+  const detail = document.getElementById('moon-detail');
+  moonData.forEach(d => {
+    const cell = document.createElement('div');
+    cell.className = 'moon-cell';
+    if (d.stars <= 2) cell.classList.add('poor');
+    cell.innerHTML = `
+      <div class="date-num">Apr ${d.date}</div>
+      <div class="moon-icon">${d.icon}</div>
+      <div style="font-size:10px;color:var(--muted);margin-bottom:2px;">${d.phase}%</div>
+      <div class="star-rating">${'★'.repeat(d.stars)}${'☆'.repeat(5 - d.stars)}</div>
+    `;
+    cell.addEventListener('click', () => {
+      document.querySelectorAll('.moon-cell').forEach(c => c.classList.remove('active'));
+      cell.classList.add('active');
+      detail.style.display = 'block';
+      detail.innerHTML = `
+        <strong>April ${d.date}, 2026</strong> — ${d.icon} ${d.phase}% illumination · Moonset ${d.moonset}<br>
+        <span style="color:#cdd7e4; margin-top:6px; display:inline-block;">${d.note}</span>
+      `;
+    });
+    cal.appendChild(cell);
+  });
+</script>
+
+</body>
+</html>
